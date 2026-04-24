@@ -18,7 +18,7 @@ pydantic>=2.4.0
 pydantic-settings>=2.0.0
 
 # Database & Storage
-sqlite3
+
 sqlalchemy>=2.0.0
 alembic>=1.12.0
 

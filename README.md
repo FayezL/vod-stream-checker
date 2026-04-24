@@ -1,230 +1,132 @@
-# Flussonic VOD Series Checker - Setup Guide
+# VOD Stream Checker & Dashboard
 
-This guide will help you set up and use the Flussonic VOD Series Checker script to automate checking your VOD series/episodes.
+![Python](https://img.shields.io/badge/Python-3.7%2B-blue)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-## Prerequisites
+A toolkit for monitoring and validating HLS/VOD streams on Flussonic media servers. It checks whether episodes in TV series are playable, generates professional HTML reports, and provides an interactive Streamlit dashboard for analytics.
 
-- Python 3.7 or higher
-- Internet connection to access your Flussonic server
-- Admin credentials for your Flussonic server
+## Key Features
 
-## Installation
+- **Parallel VOD stream checking** via `ThreadPoolExecutor` for high throughput
+- **Circuit breaker pattern** for resilience — tracks consecutive failures and backs off automatically
+- **Token management** with auto-refresh and multiple fallback strategies
+- **Professional HTML report generation** with responsive CSS layouts
+- **Interactive Streamlit dashboard** with real-time monitoring
+- **Analytics** — success rate trends, response time distribution, series health scores
+- **CSV/PDF/Excel export** for sharing results
+- **Folder discovery mode** — auto-finds series from a root path
 
-### Step 1: Install Python Dependencies
+## Architecture
 
-```bash
-pip install -r requirements.txt
+```
+hls-checking/
+├── custom_paths_vod_checker/     # CLI checking tools
+│   ├── custom_paths_checker.py   # Main VOD checker with circuit breaker
+│   ├── folder_discovery_checker.py
+│   ├── token_manager.py          # Auto-refresh token management
+│   └── requirements.txt
+├── vod_dashboard/                # Streamlit dashboard
+│   ├── main.py                   # App entry point
+│   ├── core/models/              # Pydantic data models
+│   │   ├── episode.py            # EpisodeResult
+│   │   ├── series.py             # SeriesMetrics
+│   │   ├── dashboard.py          # DashboardState, JobStatus
+│   │   └── config.py             # CheckConfig
+│   ├── infrastructure/           # Data storage & VOD integration
+│   │   ├── vod_checker.py        # VOD checker client
+│   │   ├── token_manager.py      # Dashboard token handler
+│   │   └── data_storage.py       # SQLite + JSON persistence
+│   ├── presentation/             # UI pages & components
+│   │   └── pages/                # Dashboard, Series Mgmt, Reports, Analytics, Status
+│   └── shared/                   # Constants & color themes
+├── .env.example
+└── .gitignore
 ```
 
-Or install manually:
+The `vod_dashboard/` package follows **clean architecture**:
+
+| Layer | Responsibility |
+|---|---|
+| `core/models/` | Pydantic data models — validation and serialization |
+| `infrastructure/` | External integrations — VOD checker, token manager, SQLite/JSON storage |
+| `presentation/` | Streamlit UI — pages and reusable components |
+| `shared/` | Cross-cutting constants and helpers |
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.7+ | Core language |
+| Streamlit | Interactive dashboard |
+| Plotly & Plotly Express | Charts and visualization |
+| Pydantic | Data validation and settings |
+| SQLite | Metrics storage |
+| Pandas | Data manipulation |
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.7+
+- A Flussonic media server with admin access
+
+### Setup
 
 ```bash
-pip install requests
+# Clone the repository
+git clone https://github.com/your-username/hls-checking.git
+cd hls-checking
+
+# Install CLI dependencies
+pip install -r custom_paths_vod_checker/requirements.txt
+
+# Install dashboard dependencies
+pip install -r vod_dashboard/requirements.txt
 ```
 
-### Step 2: Make the Script Executable (Optional)
+### Configuration
 
-On Linux/macOS:
+Copy `.env.example` to `.env` and fill in your server details:
 
-```bash
-chmod +x flussonic_vod_checker.py
+```env
+FLUSSONIC_SERVER=https://your-server.example.com
+FLUSSONIC_USERNAME=your_username
+FLUSSONIC_PASSWORD=your_password
 ```
 
 ## Usage
 
-### Basic Usage
-
-Check a specific series:
+### CLI — Check a Series
 
 ```bash
-python flussonic_vod_checker.py --series "series/ramadan2024/al_hashasheen"
+python custom_paths_vod_checker/custom_paths_checker.py \
+  --series "series/ramadan2024/al_hashasheen"
 ```
 
-### Advanced Usage
-
-Check with custom server and credentials:
+### CLI — Folder Discovery Mode
 
 ```bash
-python flussonic_vod_checker.py \
-  --series "series/ramadan2024/al_hashasheen" \
-  --server "https://your-server.example.com" \
-  --username "your_username" \
-  --password "your_password"
+python custom_paths_vod_checker/folder_discovery_checker.py \
+  --root-path "series/ramadan2024"
 ```
 
-Generate a CSV report:
+### Dashboard — Launch Streamlit
 
 ```bash
-python flussonic_vod_checker.py \
-  --series "series/ramadan2024/al_hashasheen" \
-  --output "vod_report.csv"
+cd vod_dashboard
+streamlit run main.py
 ```
 
-Enable verbose logging:
+The dashboard provides pages for:
 
-```bash
-python flussonic_vod_checker.py \
-  --series "series/ramadan2024/al_hashasheen" \
-  --verbose
-```
+- **Dashboard** — real-time overview of series health
+- **Series Management** — add, remove, and organize series
+- **Reports** — generate and download HTML reports
+- **Analytics** — success rate trends, response time distributions
+- **System Status** — infrastructure health monitoring
 
-## Command Line Arguments
+## License
 
-- `--series` (required): Series path (e.g., "series/ramadan2024/al_hashasheen")
-- `--server`: Flussonic server URL (default: https://your-server.example.com)
-- `--username`: Admin username (default: your_username)
-- `--password`: Admin password (default: your_password)
-- `--output`: Output CSV file path (optional)
-- `--verbose`: Enable verbose logging
-
-## How It Works
-
-### 1. Authentication
-
-The script uses HTTP Basic Authentication to connect to your Flussonic server using the provided admin credentials.
-
-### 2. VOD File Discovery
-
-The script attempts to discover VOD files using multiple methods:
-
-- First, it tries to use Flussonic's REST API endpoints
-- If API access is not available, it uses pattern-based discovery based on the URL structure you provided
-
-### 3. Stream Playability Check
-
-For each discovered episode, the script:
-
-- Constructs the HLS manifest URL
-- Attempts to fetch the manifest
-- Validates the manifest content
-- Reports whether the stream is playable
-
-### 4. Reporting
-
-The script provides:
-
-- Real-time console output showing each episode's status
-- A summary report with statistics
-- Optional CSV export for detailed analysis
-
-## Example Output
-
-```
-series/ramadan2024/al_hashasheen/al_hashasheen1.mp4 ✅ Works
-series/ramadan2024/al_hashasheen/al_hashasheen2.mp4 ✅ Works
-series/ramadan2024/al_hashasheen/al_hashasheen3.mp4 ❌ Failed
-  Error: HTTP 404: Not Found
-
-==================================================
-SUMMARY
-==================================================
-Total episodes: 3
-Working episodes: 2
-Failed episodes: 1
-Success rate: 66.7%
-```
-
-## CSV Report Format
-
-The CSV report includes the following columns:
-
-- `episode_number`: Sequential episode number
-- `episode`: Episode name/path
-- `status`: Visual status (✅ Works / ❌ Failed)
-- `is_playable`: Boolean playability status
-- `error_message`: Error details if failed
-- `url`: Direct URL to the episode
-- `hls_url`: HLS manifest URL
-- `checked_at`: Timestamp of the check
-
-## Troubleshooting
-
-### Authentication Issues
-
-- Verify your username and password are correct
-- Ensure your admin account has API access permissions
-- Check if your Flussonic server allows API access from your IP
-
-### No Episodes Found
-
-- Verify the series path is correct
-- Check if the series exists on your server
-- Try using the `--verbose` flag to see detailed logging
-
-### Connection Errors
-
-- Verify the server URL is correct and accessible
-- Check your internet connection
-- Ensure the Flussonic server is running
-
-### Permission Errors
-
-- Make sure you have write permissions for the output directory
-- On Linux/macOS, you might need to use `sudo` for certain directories
-
-## Automation
-
-### Windows Task Scheduler
-
-1. Open Task Scheduler
-2. Create Basic Task
-3. Set trigger (e.g., daily at 2 AM)
-4. Set action to start program: `python`
-5. Add arguments: `C:\path\to\flussonic_vod_checker.py --series "series/ramadan2024/al_hashasheen" --output "daily_report.csv"`
-
-### Linux/macOS Cron
-
-Add to crontab (`crontab -e`):
-
-```bash
-# Run daily at 2 AM
-0 2 * * * /usr/bin/python3 /path/to/flussonic_vod_checker.py --series "series/ramadan2024/al_hashasheen" --output "/path/to/daily_report.csv"
-```
-
-## Customization
-
-### Adding More Series
-
-You can run the script multiple times for different series:
-
-```bash
-python flussonic_vod_checker.py --series "series/ramadan2024/al_hashasheen" --output "al_hashasheen_report.csv"
-python flussonic_vod_checker.py --series "series/ramadan2024/other_series" --output "other_series_report.csv"
-```
-
-### Batch Processing
-
-Create a batch script to check multiple series:
-
-```bash
-#!/bin/bash
-series_list=("series/ramadan2024/al_hashasheen" "series/ramadan2024/other_series" "series/ramadan2024/third_series")
-
-for series in "${series_list[@]}"; do
-    echo "Checking series: $series"
-    python flussonic_vod_checker.py --series "$series" --output "${series//\//_}_report.csv"
-done
-```
-
-## Security Notes
-
-- Never commit your credentials to version control
-- Consider using environment variables for sensitive information:
-  ```bash
-  export FLUSSONIC_USERNAME="your_username"
-  export FLUSSONIC_PASSWORD="your_password"
-  python flussonic_vod_checker.py --series "series/ramadan2024/al_hashasheen"
-  ```
-- Use HTTPS URLs for your Flussonic server when possible
-
-## Support
-
-If you encounter issues:
-
-1. Run with `--verbose` flag to see detailed logs
-2. Check your Flussonic server logs
-3. Verify your network connectivity
-4. Ensure your admin credentials are correct
-
-The script is designed to be robust and handle common error conditions gracefully.
-
+This project is licensed under the MIT License.
