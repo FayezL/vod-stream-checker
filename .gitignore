@@ -1,0 +1,36 @@
+# Environment / Secrets
+.env
+**/token_config.json
+**/saved_token.json
+**/vod_checker_config.json
+**/simple_config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Generated files
+*.log
+*.db
+*.sqlite3
+
+# Reports
+custom_paths_report_*.html
+folder_discovery_report_*.html
+vod_check_*.txt
+enhanced_vod_check_*.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

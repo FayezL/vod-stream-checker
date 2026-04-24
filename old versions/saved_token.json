@@ -1,0 +1,7 @@
+{
+  "token": "your_token_here",
+  "created_at": "2025-09-18T18:30:03.359957",
+  "expires_at": "2025-09-18T18:30:02",
+  "server_url": "https://your-server.example.com",
+  "username": "your_username"
+}

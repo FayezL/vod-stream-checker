@@ -1,0 +1,7 @@
+# Requirements for Custom Paths VOD Checker with Token Manager
+requests>=2.25.0
+tqdm>=4.60.0
+
+# Optional for better date/time handling
+python-dateutil>=2.8.0
+

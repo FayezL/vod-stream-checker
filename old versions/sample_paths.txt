@@ -1,0 +1,23 @@
+# Sample Series Paths File
+# Add your series paths here, one per line
+# Lines starting with # are ignored
+
+# IMPORTANT: Use the EXACT same format as your working simple_vod_checker.py
+
+# Format 1: Standard series paths (most common)
+# If your simple_vod_checker.py uses: SERIES_PATH = "series/ramadan2024/al_hashasheen"
+# Then use: series/ramadan2024/al_hashasheen/al_hashasheen
+series/ramadan2024/al_atawla/al_atawla
+series/ramadan2024/al_hashasheen/al_hashasheen
+
+# Format 2: Library paths (if your series are under library/)
+# Use this format if your paths start with library/
+library/series/alwgh_ela25er/alwgh_ela25er
+
+# Format 3: Other folder structures
+series/2023/drama_series/drama_series
+series/movies/action_movie/action_movie
+
+# Add your actual paths below:
+# series/ramadan2024/your_series_name/your_series_name
+# library/series/your_series_name/your_series_name

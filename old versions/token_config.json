@@ -1,0 +1,40 @@
+{
+  "server_url": "https://your-server.example.com",
+  "username": "your_username",
+  "password": "your_password",
+  "saved_token": "",
+  "token_created": "",
+  "token_expires": "",
+  "auto_refresh": true,
+  "instructions": {
+    "automatic_tokens": [
+      "🤖 AUTOMATIC TOKEN MANAGEMENT (RECOMMENDED):",
+      "1. Keep username and password filled above",
+      "2. Run any checker script - tokens are obtained automatically!",
+      "3. Tokens are auto-refreshed when they expire",
+      "4. No manual token copying needed!"
+    ],
+    "manual_tokens": [
+      "🔧 MANUAL TOKEN METHOD (if automatic fails):",
+      "1. Open Flussonic admin panel",
+      "2. Play any episode",
+      "3. Press F12 → Network tab", 
+      "4. Look for request with 'token=' and copy the value",
+      "5. Paste it in the 'saved_token' field above"
+    ],
+    "how_to_use": [
+      "1. Make sure username/password are correct above",
+      "2. Run any checker script (custom_paths_checker.py, etc.)",
+      "3. Scripts will automatically get fresh tokens as needed",
+      "4. Tokens are saved to saved_token.json for reuse"
+    ],
+    "troubleshooting": [
+      "❌ If automatic tokens fail:",
+      "1. Check username/password are correct",
+      "2. Verify server_url is accessible", 
+      "3. Use manual token method as fallback",
+      "4. Check token_manager.py logs for errors"
+    ]
+  }
+}
+

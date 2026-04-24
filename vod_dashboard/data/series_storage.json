@@ -1,0 +1,14 @@
+{
+  "series_metrics": {},
+  "episode_results": {},
+  "analytics_data": {
+    "total_checks": 15247,
+    "success_rate": 96.8,
+    "avg_response_time": 2.1,
+    "error_rate": 3.2,
+    "last_updated": "2025-09-20T07:21:12.757991"
+  },
+  "created_at": "2025-09-20T07:21:12.757991",
+  "version": "1.0",
+  "last_updated": "2025-09-20T07:21:12.757991"
+}

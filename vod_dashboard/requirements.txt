@@ -1,0 +1,41 @@
+# VOD Dashboard Dependencies
+# Core Framework
+streamlit>=1.28.0
+streamlit-option-menu>=0.3.6
+
+# Data Processing & Visualization
+pandas>=2.0.0
+plotly>=5.17.0
+altair>=5.1.0
+
+# Async & HTTP
+aiohttp>=3.8.0
+httpx>=0.25.0
+asyncio-mqtt>=0.11.0
+
+# Data Validation & Models
+pydantic>=2.4.0
+pydantic-settings>=2.0.0
+
+# Database & Storage
+sqlite3
+sqlalchemy>=2.0.0
+alembic>=1.12.0
+
+# Utilities
+python-dotenv>=1.0.0
+loguru>=0.7.0
+typer>=0.9.0
+
+# Development & Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+black>=23.9.0
+mypy>=1.5.0
+ruff>=0.0.290
+
+# UI Enhancements
+streamlit-elements>=0.1.0
+streamlit-aggrid>=0.3.4
+streamlit-authenticator>=0.2.3
+
