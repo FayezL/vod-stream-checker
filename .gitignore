@@ -34,3 +34,4 @@ enhanced_vod_check_*.txt
 # OS
 .DS_Store
 Thumbs.db
+token_config.json
